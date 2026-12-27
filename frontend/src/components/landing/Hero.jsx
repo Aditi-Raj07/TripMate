@@ -8,103 +8,97 @@ import {
   useTransform,
   AnimatePresence,
 } from 'framer-motion'
-import { ArrowRight, Sparkles, Send, MapPin, Plane, TrendingUp, MousePointer2 } from 'lucide-react'
+import { ArrowRight, Sparkles, Send, MapPin, Plane } from 'lucide-react'
 import { FALLBACK_IMAGE } from '../../utils/destinations'
 
 const u = (id, w = 1000) =>
   `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`
 
-/* ------------------------------------------------------------------ */
-/* Destination preview data for the interactive selector               */
-/* ------------------------------------------------------------------ */
-const DEST_VIEWS = [
+/* Cinematic full-screen backdrop — Santorini blue domes & caldera */
+const BG_IMAGE = u('photo-1467269204594-9661b134dd2b', 2000)
+
+/* Floating destination photographs (verified Unsplash assets) */
+const FLOATERS = [
   {
-    id: 'switzerland',
-    name: 'Swiss Alps',
-    country: 'Switzerland',
-    tagline: 'Perfect for your mountain escape',
-    image: u('photo-1531366936337-7c912a4589a7'),
+    id: 'kyoto',
+    name: 'Kyoto',
+    country: 'Japan',
+    image: u('photo-1493976040374-85c8e12f0c0e', 700),
+    className: 'left-[9%] bottom-[15%] w-[150px] aspect-square rotate-[4deg]',
+    depth: 30, dur: 5.8, delay: 1.2,
   },
+]
+
+/* Glass information widgets — destination discovery previews */
+const WIDGETS = [
   {
     id: 'bali',
     name: 'Bali',
     country: 'Indonesia',
-    tagline: 'Tropical beaches and jungle villas',
-    image: u('photo-1537996194471-e657df975ab4'),
+    category: 'Island Escape',
+    features: 'Beaches • Culture • Nature',
+    image: u('photo-1537996194471-e657df975ab4', 300),
+    className: 'left-[25%] top-[50%] w-[270px]',
+    depth: 14, dur: 7.4, delay: 1.7,
   },
   {
-    id: 'japan',
-    name: 'Japan',
-    country: 'Asia',
-    tagline: 'Ancient temples and neon cities',
-    image: u('photo-1493976040374-85c8e12f0c0e'),
+    id: 'switzerland',
+    name: 'Swiss Alps',
+    country: 'Switzerland',
+    category: 'Mountain Retreat',
+    features: 'Alpine lakes • Scenic rail',
+    image: u('photo-1531366936337-7c912a4589a7', 300),
+    className: 'right-[25%] top-[48%] w-[270px]',
+    depth: 16, dur: 6.9, delay: 1.85,
   },
   {
-    id: 'paris',
-    name: 'Paris',
-    country: 'France',
-    tagline: 'Romance, art and café culture',
-    image: u('photo-1502602898657-3e91760cbb34'),
-  },
-]
-
-const CHIPS = ['Bali', 'Switzerland', 'Japan', 'Paris', 'Maldives']
-
-/* Fixed secondary photos in the collage (verified Unsplash assets) */
-const SIDE_PHOTOS = [
-  {
-    src: u('photo-1555400038-63f5ba517a47', 700),
-    alt: 'Balinese temple gate in the jungle',
-    label: 'Bali',
-    className: 'left-0 top-16 w-40 rotate-[-7deg] aspect-square lg:w-44',
-    depth: 18,
-    dur: 5.2,
-  },
-  {
-    src: u('photo-1570077188670-e3a8d69ac5ff', 700),
-    alt: 'Whitewashed buildings above the Santorini caldera',
-    label: 'Santorini',
-    className: 'left-24 bottom-44 w-32 rotate-[6deg] aspect-[3/4] lg:w-36',
-    depth: 26,
-    dur: 6.1,
-  },
-  {
-    src: u('photo-1528164344705-47542687000d', 700),
-    alt: 'Neon-lit street in Tokyo at night',
-    label: 'Tokyo',
-    className: 'left-[34%] bottom-8 w-28 rotate-[-5deg] aspect-square lg:w-32',
-    depth: 14,
-    dur: 5.7,
+    id: 'kyoto',
+    name: 'Kyoto',
+    country: 'Japan',
+    category: 'Culture & Heritage',
+    features: 'Temples • Old streets • Cuisine',
+    image: u('photo-1493976040374-85c8e12f0c0e', 300),
+    className: 'left-[33%] bottom-[8%] w-[250px]',
+    depth: 12, dur: 7.8, delay: 2.0,
   },
 ]
 
 const EASE = [0.22, 1, 0.36, 1]
 
-/* ------------------------------------------------------------------ */
-/* Small building blocks                                               */
-/* ------------------------------------------------------------------ */
+/* Glowing particle positions (atmospheric, kept subtle) */
+const PARTICLES = [
+  { x: '18%', y: '18%', s: 3, d: 0 }, { x: '30%', y: '12%', s: 2, d: 0.6 },
+  { x: '55%', y: '8%', s: 2.5, d: 1.1 }, { x: '72%', y: '15%', s: 3, d: 0.3 },
+  { x: '85%', y: '30%', s: 2, d: 0.9 }, { x: '12%', y: '42%', s: 2.5, d: 1.4 },
+  { x: '90%', y: '55%', s: 3, d: 0.5 }, { x: '8%', y: '68%', s: 2, d: 1.0 },
+  { x: '22%', y: '80%', s: 2.5, d: 0.2 }, { x: '78%', y: '78%', s: 2, d: 1.2 },
+  { x: '48%', y: '88%', s: 3, d: 0.8 }, { x: '62%', y: '70%', s: 2, d: 1.5 },
+]
 
-/* Shared motion values for the whole collage (set by parent mouse move). */
 const ParallaxCtx = createContext({ sx: null, sy: null })
 function useParallaxSource() {
   return useContext(ParallaxCtx)
 }
 
-function FloatingCard({ children, className = '', depth = 16, dur = 5.5, delay = 0, reduce }) {
+function Floating({ children, depth = 16, className = '', delay = 0, dur = 6.5, reduce, rotate = 0 }) {
   const { sx, sy } = useParallaxSource()
   const x = useTransform(sx, [-1, 1], [-depth, depth])
   const y = useTransform(sy, [-1, 1], [-depth * 0.7, depth * 0.7])
   return (
     <motion.div
-      initial={{ opacity: 0, y: 34, scale: 0.94 }}
+      initial={{ opacity: 0, y: 42, scale: 0.92 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      transition={{ duration: 1.05, delay, ease: EASE }}
       style={{ x, y }}
       className={`absolute ${className}`}
     >
       <motion.div
-        animate={reduce ? {} : { y: [0, -10, 0] }}
-        transition={{ duration: dur, repeat: Infinity, ease: 'easeInOut', delay }}
+        animate={reduce ? { rotate } : { y: [0, -11, 0] }}
+        transition={{
+          y: { duration: dur, repeat: Infinity, ease: 'easeInOut', delay },
+          rotate: { duration: 0.9, delay, ease: EASE },
+        }}
+        style={reduce ? { rotate } : undefined}
       >
         {children}
       </motion.div>
@@ -112,54 +106,50 @@ function FloatingCard({ children, className = '', depth = 16, dur = 5.5, delay =
   )
 }
 
-function GlassWidget({ icon: Icon, title, children, className = '', delay = 0.9, reduce }) {
+function SafeImg({ src, alt, className = '' }) {
+  const [img, setImg] = useState(src)
+  useEffect(() => setImg(src), [src])
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 26, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.8, delay, ease: EASE }}
-      className={`rounded-2xl border border-white/12 bg-white/[0.07] p-4 shadow-[0_18px_50px_rgba(8,11,18,0.45)] backdrop-blur-xl ${className}`}
-    >
-      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
-        {Icon && <Icon size={12} className="text-brand" />}
-        {title}
-      </div>
-      {children}
-    </motion.div>
+    <img
+      src={img}
+      alt={alt}
+      loading="lazy"
+      onError={() => setImg((s) => (s === FALLBACK_IMAGE ? s : FALLBACK_IMAGE))}
+      className={className}
+    />
   )
 }
 
-function MainDestinationCard({ dest, reduce }) {
-  const [img, setImg] = useState(dest.image)
-  useEffect(() => setImg(dest.image), [dest.image])
+/* ------------------------------------------------------------------ */
+/* AI assistant card — submits to the real agent-workspace pipeline    */
+/* ------------------------------------------------------------------ */
+function AIAssistantCard({ query, setQuery, onSubmit, compact = false }) {
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[26px] border border-white/12 shadow-[0_40px_90px_rgba(8,11,18,0.6)]">
-      <AnimatePresence mode="wait">
-        <motion.img
-          key={dest.id}
-          src={img}
-          alt={`${dest.name} — ${dest.country}`}
-          onError={() => setImg((s) => (s === FALLBACK_IMAGE ? s : FALLBACK_IMAGE))}
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-abyss/70 via-transparent to-abyss/20" />
-      <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-        <div>
-          <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">
-            <MapPin size={11} /> {dest.country}
-          </p>
-          <p className="font-heading text-xl font-bold text-white">{dest.name}</p>
-        </div>
-        <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
-          AI Pick
-        </span>
+    <form
+      onSubmit={onSubmit}
+      className={`rounded-2xl border border-white/15 bg-white/[0.08] shadow-[0_25px_70px_rgba(8,11,18,0.5)] backdrop-blur-xl ${compact ? 'w-full max-w-sm p-3' : 'w-full max-w-md p-3.5'}`}
+    >
+      <div className="flex items-center gap-2 px-1.5 pb-2.5">
+        <Sparkles size={13} className="text-[#9DB4FF]" />
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">TripMate AI</span>
       </div>
-    </div>
+      <div className="flex items-center gap-2.5">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Describe your dream trip..."
+          aria-label="Ask TripMate AI"
+          className="min-w-0 flex-1 bg-transparent px-1.5 text-sm text-white placeholder:text-white/40 focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="Send"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition-all duration-300 hover:bg-white hover:text-[#101828]"
+        >
+          <Send size={15} />
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -169,17 +159,18 @@ function MainDestinationCard({ dest, reduce }) {
 
 export default function Hero() {
   const [query, setQuery] = useState('')
-  const [destId, setDestId] = useState('switzerland')
+  const [activeId, setActiveId] = useState(null)
+  const [dragOffsets, setDragOffsets] = useState({})
+  const suppressClick = useRef({})
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const inputRef = useRef(null)
   const reduce = useReducedMotion()
 
-  // Parallax motion values shared by the collage
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
-  const sx = useSpring(mx, { stiffness: 55, damping: 16 })
-  const sy = useSpring(my, { stiffness: 55, damping: 16 })
+  const sx = useSpring(mx, { stiffness: 50, damping: 16 })
+  const sy = useSpring(my, { stiffness: 50, damping: 16 })
 
   const onMouseMove = (e) => {
     if (reduce) return
@@ -189,313 +180,284 @@ export default function Hero() {
   }
   const onMouseLeave = () => { mx.set(0); my.set(0) }
 
-  const dest = DEST_VIEWS.find((d) => d.id === destId) ?? DEST_VIEWS[0]
-
   useEffect(() => {
     const prefill = params.get('prefill')
-    if (prefill) {
-      setQuery(prefill)
-      inputRef.current?.focus()
-    }
+    if (prefill) setQuery(prefill)
   }, [params])
 
   const submit = (e) => {
     e?.preventDefault()
     const text = query.trim()
-    if (!text) {
-      inputRef.current?.focus()
-      return
-    }
+    if (!text) return
     navigate(`/agent-workspace?prompt=${encodeURIComponent(text)}`)
   }
 
-  const chip = (d) => setQuery(`Plan a trip to ${d}`)
+  const pick = (id) => {
+    setActiveId(id)
+    const label = [...FLOATERS, ...WIDGETS].find((d) => d.id === id)
+    if (label) setQuery(`Plan a trip to ${label.name}`)
+  }
 
-  const fadeUp = (delay) => ({
-    initial: { opacity: 0, y: 30 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, delay, ease: EASE },
-  })
+  // Drag-to-reposition for floating photo cards (mouse only).
+  const startDrag = (e, id) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    e.preventDefault()
+    const startX = e.clientX
+    const startY = e.clientY
+    const base = dragOffsets[id] || { x: 0, y: 0 }
+    let moved = false
+
+    const move = (ev) => {
+      const dx = ev.clientX - startX
+      const dy = ev.clientY - startY
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true
+      setDragOffsets((d) => ({ ...d, [id]: { x: base.x + dx, y: base.y + dy } }))
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      if (moved) suppressClick.current[id] = true
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+
+  const words1 = 'Travel beyond'.split(' ')
+  const words2 = 'the ordinary.'.split(' ')
 
   return (
     <ParallaxCtx.Provider value={{ sx, sy }}>
       <section
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
-        className="relative overflow-hidden bg-[#080D19] text-white"
+        className="relative flex min-h-screen flex-col overflow-hidden"
       >
-        {/* Ambient background */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/4 h-[480px] w-[480px] rounded-full bg-brand/20 blur-[140px]" />
-          <div className="absolute -bottom-40 right-0 h-[420px] w-[420px] rounded-full bg-orchid/20 blur-[140px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,black,transparent)]" />
+        {/* ---------- Cinematic background ---------- */}
+        <motion.div
+          initial={{ scale: 1.12, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 2, ease: EASE }}
+          className="absolute inset-0"
+        >
+          <motion.img
+            src={BG_IMAGE}
+            alt="Santorini's blue domes and caldera under a clear sky"
+            fetchPriority="high"
+            className="h-full w-full object-cover"
+            animate={reduce ? {} : { scale: [1, 1.08, 1] }}
+            transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </motion.div>
+        {/* Readability + depth gradients */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A1428]/55 via-[#0A1428]/25 to-[#0A1428]/80" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_38%,rgba(255,255,255,0.10),transparent_70%)]" />
+
+        {/* ---------- Digital particles ---------- */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          {PARTICLES.map((p, i) => (
+            <motion.span
+              key={i}
+              className="absolute rounded-full bg-[#9DB4FF]"
+              style={{
+                left: p.x, top: p.y, width: p.s, height: p.s,
+                boxShadow: '0 0 8px 2px rgba(157,180,255,0.55)',
+              }}
+              animate={reduce ? {} : { opacity: [0.25, 0.9, 0.25], scale: [0.8, 1.2, 0.8] }}
+              transition={{ duration: 3.4, repeat: Infinity, delay: p.d, ease: 'easeInOut' }}
+            />
+          ))}
         </div>
 
-        <div className="relative mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-36 sm:px-6 lg:grid-cols-[46%_54%] lg:gap-8 lg:pt-32">
-          {/* ---------------- LEFT ---------------- */}
-          <div className="relative z-10">
-            <motion.div {...fadeUp(0.1)}>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/75 backdrop-blur-md">
-                <Sparkles size={12} className="text-brand" />
-                Your Intelligent Travel Companion
-              </span>
-            </motion.div>
+        {/* ---------- Animated travel route ---------- */}
+        <svg
+          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 210 300 C 420 180, 640 260, 760 330 S 1180 300, 1240 380 S 900 620, 700 700 S 320 760, 260 640"
+            fill="none"
+            stroke="rgba(255,255,255,0.35)"
+            strokeWidth="1.6"
+            strokeDasharray="3 12"
+            strokeLinecap="round"
+            className="hero-route"
+          />
+          <circle cx="210" cy="300" r="4" fill="#9DB4FF" />
+          <circle cx="1240" cy="380" r="4" fill="#C4B5FD" />
+          <circle cx="260" cy="640" r="4" fill="#9DB4FF" />
+        </svg>
 
-            <motion.h1
-              {...fadeUp(0.22)}
-              className="font-heading mt-6 text-[2.6rem] font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-[4.2rem] xl:text-[4.6rem]"
-            >
-              Travel beyond
-              <br />
-              <span className="text-gradient-brand">ordinary.</span>
-              <br />
-              Explore without
-              <br />
-              <span className="relative inline-block">
-                limits.
-                <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">
-                  <motion.path
-                    d="M2 7 C 60 2, 140 2, 198 6"
-                    fill="none"
-                    stroke="#8065F6"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 0.9, delay: 0.9, ease: 'easeOut' }}
-                  />
-                </svg>
-              </span>
-            </motion.h1>
-
-            <motion.p
-              {...fadeUp(0.38)}
-              className="mt-6 max-w-lg text-base leading-relaxed text-[#B8C2D6] sm:text-lg"
-            >
-              Discover extraordinary destinations, design personalized itineraries, and turn
-              your travel ideas into unforgettable journeys with your intelligent AI travel companion.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div {...fadeUp(0.5)} className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/plan-trip"
-                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand to-orchid px-7 py-3.5 text-sm font-bold text-white shadow-[0_16px_45px_rgba(53,99,246,0.4)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_20px_55px_rgba(128,101,246,0.5)]"
-              >
-                Plan My Journey
-                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link
-                to="/discover"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-7 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-300 hover:border-white/40 hover:bg-white/[0.12]"
-              >
-                Explore Destinations
-              </Link>
-            </motion.div>
-
-            {/* AI planner card */}
-            <motion.div {...fadeUp(0.62)} className="mt-9 max-w-xl">
-              <form
-                onSubmit={submit}
-                className="rounded-[22px] border border-white/12 bg-white/[0.06] p-2.5 pl-4 shadow-[0_24px_70px_rgba(8,11,18,0.5)] backdrop-blur-xl transition-shadow duration-300 focus-within:border-brand/50 focus-within:shadow-[0_24px_80px_rgba(53,99,246,0.3)]"
-              >
-                <div className="flex items-center gap-3">
-                  <Sparkles size={19} className="shrink-0 text-brand" />
-                  <input
-                    ref={inputRef}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Where would you like to travel next?"
-                    aria-label="Describe your trip"
-                    className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-white placeholder:text-white/35 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Plan my trip"
-                    className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-orchid text-white shadow-lg shadow-brand/40 transition-all duration-300 hover:scale-105"
-                  >
-                    <Send size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </button>
-                </div>
-              </form>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-white/40">Try:</span>
-                {CHIPS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => chip(c)}
-                    className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-white/75 backdrop-blur-md transition-all duration-300 hover:border-brand/60 hover:bg-brand/20 hover:text-white"
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* ---------------- RIGHT : floating collage ---------------- */}
-          <div className="relative hidden h-[620px] lg:block xl:h-[660px]">
-            {/* Animated travel route */}
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              viewBox="0 0 640 640"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                id="heroRoute"
-                d="M 60 130 C 180 60, 300 200, 420 150 S 560 300, 590 210"
-                fill="none"
-                stroke="url(#routeGrad)"
-                strokeWidth="2"
-                strokeDasharray="5 9"
-                strokeLinecap="round"
-                className="hero-route-dash"
-              />
-              <circle r="4" fill="#9B8CFF">
-                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto">
-                  <mpath href="#heroRoute" />
-                </animateMotion>
-              </circle>
-              <defs>
-                <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#4F6BFF" />
-                  <stop offset="100%" stopColor="#9B6BFF" />
-                </linearGradient>
-              </defs>
-            </svg>
-
-            {/* Main destination card */}
-            <FloatingCard depth={12} dur={6.5} delay={0.55} reduce={reduce} className="right-0 top-8 h-[480px] w-[58%] xl:top-4 xl:h-[520px]">
-              <motion.div
-                initial={{ opacity: 0, y: 40, rotate: 3 }}
-                animate={{ opacity: 1, y: 0, rotate: 2 }}
-                transition={{ duration: 1, delay: 0.55, ease: EASE }}
-                className="h-full w-full"
-              >
-                <MainDestinationCard dest={dest} />
-              </motion.div>
-            </FloatingCard>
-
-            {/* Side photos */}
-            {SIDE_PHOTOS.map((p, i) => (
-              <FloatingCard key={p.label} depth={p.depth} dur={p.dur} delay={0.8 + i * 0.15} reduce={reduce} className={p.className}>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.9, delay: 0.85 + i * 0.15, ease: EASE }}
-                  className="group relative overflow-hidden rounded-3xl border border-white/12 shadow-[0_25px_60px_rgba(8,11,18,0.55)]"
-                >
-                  <img
-                    src={p.src}
-                    alt={p.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-abyss/55 to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/85">
-                    {p.label}
-                  </span>
-                </motion.div>
-              </FloatingCard>
-            ))}
-
-            {/* Widget A — AI Destination Match (with selector) */}
-            <FloatingCard depth={22} dur={5.8} delay={1.1} reduce={reduce} className="left-0 top-[54%] w-60 xl:w-64">
-              <GlassWidget icon={Sparkles} title="AI Destination Match" delay={1.1}>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={dest.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    <p className="font-heading mt-2 text-lg font-bold text-white">{dest.name}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/55">{dest.tagline}</p>
-                  </motion.div>
-                </AnimatePresence>
-                <div className="mt-3 flex gap-1.5">
-                  {DEST_VIEWS.map((d) => (
-                    <button
-                      key={d.id}
-                      onClick={() => setDestId(d.id)}
-                      aria-label={`Preview ${d.name}`}
-                      aria-pressed={destId === d.id}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        destId === d.id ? 'w-6 bg-gradient-to-r from-brand to-orchid' : 'w-2 bg-white/25 hover:bg-white/50'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </GlassWidget>
-            </FloatingCard>
-
-            {/* Widget B — travel route */}
-            <FloatingCard depth={18} dur={6.8} delay={1.25} reduce={reduce} className="bottom-2 left-1 w-56 xl:w-60">
-              <GlassWidget icon={Plane} title="Your next adventure" delay={1.25}>
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                  Paris
-                  <span className="mx-0.5 h-px w-4 bg-white/25" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-orchid" />
-                  Swiss Alps
-                  <span className="mx-0.5 h-px w-4 bg-white/25" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                  Milan
-                </p>
-              </GlassWidget>
-            </FloatingCard>
-
-            {/* Widget C — trip insight */}
-            <FloatingCard depth={20} dur={6.2} delay={1.4} reduce={reduce} className="right-2 top-0 w-52 xl:w-56">
-              <GlassWidget icon={TrendingUp} title="Trip insight" delay={1.4}>
-                <p className="mt-2 text-[13px] font-semibold leading-snug text-white">
-                  Trip planning made smarter
-                </p>
-                <p className="mt-1 text-xs text-white/55">Personalized recommendations</p>
-              </GlassWidget>
-            </FloatingCard>
-          </div>
-
-          {/* ---------------- Mobile collage (simplified) ---------------- */}
-          <div className="relative lg:hidden">
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
-              className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-[26px] border border-white/12 shadow-[0_30px_80px_rgba(8,11,18,0.6)]"
-            >
-              <MainDestinationCard dest={dest} />
-            </motion.div>
-            <div className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2">
-              {DEST_VIEWS.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => setDestId(d.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all duration-300 ${
-                    destId === d.id
-                      ? 'bg-gradient-to-r from-brand to-orchid text-white shadow-lg shadow-brand/30'
-                      : 'border border-white/15 bg-white/[0.06] text-white/70 hover:border-white/35'
+        {/* ---------- Floating destination photographs ---------- */}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block">
+          {FLOATERS.map((f, i) => (
+            <div key={f.id} className="pointer-events-auto">
+              <Floating depth={f.depth} dur={f.dur} delay={f.delay} reduce={reduce}>
+                <motion.button
+                  type="button"
+                  onPointerDown={(e) => startDrag(e, f.id)}
+                  onClick={() => {
+                    if (suppressClick.current[f.id]) {
+                      suppressClick.current[f.id] = false
+                      return
+                    }
+                    pick(f.id)
+                  }}
+                  aria-label={`Explore ${f.name}`}
+                  initial={{ opacity: 0, y: 46 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1.1, delay: f.delay, ease: EASE }}
+                  whileHover={{ scale: 1.045 }}
+                  style={
+                    dragOffsets[f.id]
+                      ? { translate: `${dragOffsets[f.id].x}px ${dragOffsets[f.id].y}px` }
+                      : undefined
+                  }
+                  className={`group relative block cursor-grab select-none overflow-hidden rounded-[22px] border border-white/25 shadow-[0_30px_70px_rgba(8,11,18,0.5)] active:cursor-grabbing ${f.className} ${
+                    activeId === f.id ? 'ring-2 ring-[#9DB4FF]' : ''
                   }`}
                 >
-                  {d.name}
-                </button>
-              ))}
+                  <SafeImg
+                    src={f.image}
+                    alt={`${f.name}, ${f.country}`}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A1428]/45 to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                    <MapPin size={10} /> {f.name}
+                  </span>
+                </motion.button>
+              </Floating>
             </div>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-white/40">
-              <MousePointer2 size={11} /> Tap a destination to preview it
-            </p>
-          </div>
+          ))}
         </div>
 
+        {/* ---------- Floating info widgets ---------- */}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block">
+          {WIDGETS.map((w) => (
+            <div key={w.id} className="pointer-events-auto">
+              <Floating depth={w.depth} dur={w.dur} delay={w.delay} reduce={reduce}>
+                <button
+                  type="button"
+                  onClick={() => pick(w.id)}
+                  className={`group flex w-full items-center gap-3 rounded-2xl border border-white/20 bg-white/[0.10] p-2.5 pr-4 text-left shadow-[0_20px_50px_rgba(8,11,18,0.45)] backdrop-blur-xl transition-all duration-300 hover:border-white/40 hover:bg-white/[0.16] ${w.className} ${
+                    activeId === w.id ? 'ring-2 ring-[#9DB4FF]' : ''
+                  }`}
+                >
+                  <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                    <SafeImg src={w.image} alt={w.name} className="h-full w-full object-cover" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white/55">
+                      <MapPin size={9} /> {w.country}
+                    </span>
+                    <span className="mt-0.5 block font-heading text-[15px] font-bold leading-tight text-white">
+                      {w.name}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11px] font-medium text-white/60">
+                      {w.category} · {w.features}
+                    </span>
+                  </span>
+                </button>
+              </Floating>
+            </div>
+          ))}
+        </div>
+
+        {/* ---------- Center stage : headline + CTA ---------- */}
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pb-10 pt-24 text-center sm:px-6 lg:pb-48">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="text-[11px] font-bold uppercase tracking-[0.32em] text-white/60"
+          >
+            TripMate AI · Intelligent Travel
+          </motion.p>
+
+          <h1 className="mt-6 font-display text-[3.4rem] font-medium leading-[1.04] tracking-tight text-white sm:text-7xl md:text-[5.6rem]">
+            {words1.map((w, i) => (
+              <motion.span
+                key={w + i}
+                className="mr-[0.28em] inline-block last:mr-0"
+                initial={{ opacity: 0, y: 50, rotate: 2 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ duration: 0.9, delay: 0.3 + i * 0.12, ease: EASE }}
+              >
+                {w}
+              </motion.span>
+            ))}
+            <br />
+            {words2.map((w, i) => (
+              <motion.span
+                key={w + i}
+                className={`mr-[0.28em] inline-block italic last:mr-0 ${i === 0 ? 'text-gradient-brand' : ''}`}
+                initial={{ opacity: 0, y: 50, rotate: -2 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ duration: 0.9, delay: 0.55 + i * 0.12, ease: EASE }}
+              >
+                {w}
+              </motion.span>
+            ))}
+          </h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.85 }}
+            className="mt-6 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg"
+          >
+            Discover extraordinary destinations and create unforgettable journeys with your
+            intelligent AI travel companion.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 1.0, ease: EASE }}
+            className="mt-9"
+          >
+            <Link
+              to="/plan-trip"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#0A1428]/45 px-8 py-3.5 text-sm font-bold text-white shadow-[0_15px_45px_rgba(8,11,18,0.45)] backdrop-blur-xl transition-all duration-300 hover:border-white/50 hover:bg-[#0A1428]/65"
+            >
+              Start Your Journey
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          </motion.div>
+
+          {/* Mobile AI assistant (in-flow) */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.15 }}
+            className="mt-10 lg:hidden"
+          >
+            <AIAssistantCard query={query} setQuery={setQuery} onSubmit={submit} compact />
+          </motion.div>
+        </div>
+
+        {/* ---------- Floating AI assistant (desktop) ---------- */}
+        <Floating depth={10} dur={7.6} delay={1.3} reduce={reduce} className="bottom-7 left-1/2 hidden w-[400px] max-w-[calc(100vw-3rem)] -translate-x-1/2 lg:block">
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 1.3, ease: EASE }}
+          >
+            <AIAssistantCard query={query} setQuery={setQuery} onSubmit={submit} />
+            <p className="mt-2.5 text-center text-[11px] text-white/45">
+              Where should we explore next?
+            </p>
+          </motion.div>
+        </Floating>
+
         <style>{`
-          .hero-route-dash {
-            animation: routeMarch 3.2s linear infinite;
+          .hero-route {
+            animation: routeDrift 6s linear infinite;
           }
-          @keyframes routeMarch {
-            to { stroke-dashoffset: -28; }
+          @keyframes routeDrift {
+            to { stroke-dashoffset: -60; }
           }
         `}</style>
       </section>
