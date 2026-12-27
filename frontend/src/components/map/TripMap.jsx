@@ -38,11 +38,11 @@ const CATEGORY_ICON = {
 
 function pinIcon(index, category) {
   const colors = {
-    attraction: '#173F35',
-    hotel: '#3A4442',
-    restaurant: '#5B7A6B',
+    attraction: '#3563F6',
+    hotel: '#8065F6',
+    restaurant: '#38BDF8',
     transport: '#64748B',
-    other: '#8AA396',
+    other: '#9B8CFF',
   }
   const c = colors[category] || colors.other
   return L.divIcon({
@@ -56,7 +56,7 @@ function pinIcon(index, category) {
 function userIcon() {
   return L.divIcon({
     className: 'tripmate-user',
-    html: `<div style="width:18px;height:18px;border-radius:50%;background:#3B82F6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25),0 2px 6px rgba(0,0,0,.4)"></div>`,
+    html: `<div style="width:18px;height:18px;border-radius:50%;background:#3563F6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(53,99,246,.25),0 2px 6px rgba(0,0,0,.4)"></div>`,
     iconSize: [18, 18],
     iconAnchor: [9, 9],
   })
@@ -183,7 +183,7 @@ export default function TripMap({ itinerary, destination }) {
       if (routeLayerRef.current) map.removeLayer(routeLayerRef.current)
       const latlngs = res.geometry.map(([lon, lat]) => [lat, lon])
       routeLayerRef.current = L.polyline(latlngs, {
-        color: isDark ? '#A5B9A9' : '#173F35',
+        color: isDark ? '#9DB4FF' : '#3563F6',
         weight: 4,
         opacity: 0.75,
       }).addTo(map)
@@ -228,7 +228,7 @@ export default function TripMap({ itinerary, destination }) {
         radius: 5,
         color: '#fff',
         weight: 1,
-        fillColor: '#64748B',
+        fillColor: '#9B8CFF',
         fillOpacity: 0.8,
       })
         .bindPopup(`<b>${p.name}</b><br/><span style="font-size:11px">${p.category}${p.subtype ? ' · ' + p.subtype : ''}</span>`)

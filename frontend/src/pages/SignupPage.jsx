@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Eye, EyeOff, Lock, Mail, User, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AuthLayout from '../components/auth/AuthLayout'
@@ -65,6 +66,12 @@ export default function SignupPage() {
     }, 600)
   }
 
+  const stagger = (delay) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
+  })
+
   return (
     <AuthLayout
       title="Your Next Adventure Starts Here."
@@ -79,23 +86,23 @@ export default function SignupPage() {
       }
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <div>
+        <motion.div {...stagger(0.35)}>
           <label className="relative block">
             <User size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input className={inputCls} placeholder="Full name" value={form.name} onChange={set('name')} autoComplete="name" />
           </label>
           {errors.name && <p className="mt-1.5 text-xs text-navy/60">{errors.name}</p>}
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div {...stagger(0.45)}>
           <label className="relative block">
             <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input type="email" className={inputCls} placeholder="Email address" value={form.email} onChange={set('email')} autoComplete="email" />
           </label>
           {errors.email && <p className="mt-1.5 text-xs text-navy/60">{errors.email}</p>}
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div {...stagger(0.55)}>
           <label className="relative block">
             <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input
@@ -126,9 +133,9 @@ export default function SignupPage() {
             </div>
           )}
           {errors.password && <p className="mt-1.5 text-xs text-navy/60">{errors.password}</p>}
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div {...stagger(0.65)}>
           <label className="relative block">
             <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input
@@ -146,8 +153,9 @@ export default function SignupPage() {
             </p>
           )}
           {errors.confirm && <p className="mt-1.5 text-xs text-navy/60">{errors.confirm}</p>}
-        </div>
+        </motion.div>
 
+        <motion.div {...stagger(0.75)}>
         <label className="flex items-start gap-2.5 text-sm text-navy/60">
           <input type="checkbox" checked={form.terms} onChange={set('terms')} className="mt-0.5 h-4 w-4 rounded border-navy/20 accent-navy" />
           <span>
@@ -156,14 +164,16 @@ export default function SignupPage() {
           </span>
         </label>
         {errors.terms && <p className="-mt-2 text-xs text-navy/60">{errors.terms}</p>}
+        </motion.div>
 
-        <button
+        <motion.button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-navy py-3.5 text-sm font-semibold text-bg transition-all hover:bg-navy-soft disabled:opacity-60"
+          {...stagger(0.85)}
+          className="w-full rounded-xl bg-gradient-to-r from-brand to-orchid py-3.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition-all hover:brightness-110 hover:shadow-brand/50 disabled:opacity-60"
         >
           {loading ? 'Creating account…' : 'Create Account'}
-        </button>
+        </motion.button>
 
         <p className="text-center text-xs text-navy/40">
           Demo note: accounts are stored locally in this browser until backend auth is added.

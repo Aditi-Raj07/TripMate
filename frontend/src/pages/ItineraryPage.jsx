@@ -44,7 +44,7 @@ export default function ItineraryPage() {
       <motion.header
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl bg-navy p-7 text-white md:p-9"
+        className="relative overflow-hidden rounded-3xl bg-ink p-7 text-white md:p-9"
       >
         {trip?.image && (
           <>

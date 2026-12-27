@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AuthLayout from '../components/auth/AuthLayout'
@@ -58,7 +59,11 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
           <label className="relative block">
             <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input
@@ -71,9 +76,13 @@ export default function LoginPage() {
             />
           </label>
           {errors.email && <p className="mt-1.5 text-xs text-navy/60">{errors.email}</p>}
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
           <label className="relative block">
             <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy/35" />
             <input
@@ -94,9 +103,14 @@ export default function LoginPage() {
             </button>
           </label>
           {errors.password && <p className="mt-1.5 text-xs text-navy/60">{errors.password}</p>}
-        </div>
+        </motion.div>
 
-        <div className="flex items-center justify-between text-sm">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center justify-between text-sm"
+        >
           <label className="flex items-center gap-2 text-navy/60">
             <input type="checkbox" className="h-4 w-4 rounded border-navy/20 accent-navy" />
             Remember me
@@ -104,15 +118,18 @@ export default function LoginPage() {
           <button type="button" className="text-teal-dark hover:underline" onClick={() => toast('Password reset requires backend auth — coming soon.', { icon: 'ℹ️' })}>
             Forgot password?
           </button>
-        </div>
+        </motion.div>
 
-        <button
+        <motion.button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-navy py-3.5 text-sm font-semibold text-bg transition-all hover:bg-navy-soft disabled:opacity-60"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full rounded-xl bg-gradient-to-r from-brand to-orchid py-3.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition-all hover:brightness-110 hover:shadow-brand/50 disabled:opacity-60"
         >
           {loading ? 'Signing in…' : 'Sign In'}
-        </button>
+        </motion.button>
       </form>
     </AuthLayout>
   )

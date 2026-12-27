@@ -40,7 +40,7 @@ export default function DiscoverPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-14 text-white md:px-12">
+      <div className="relative overflow-hidden rounded-3xl bg-ink px-6 py-14 text-white md:px-12">
         <div
           className="pointer-events-none absolute inset-0 opacity-25"
           style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(255,255,255,0.14), transparent 45%)' }}
