@@ -13,6 +13,7 @@ import uuid
 import asyncio
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -56,6 +57,14 @@ llm = ChatGroq(
     model="openai/gpt-oss-120b",
     api_key=GROQ_API_KEY
 )
+
+
+def clip(text, max_chars: int = 2000) -> str:
+    """Truncate long tool/agent outputs to stay under Groq TPM limits."""
+    text = str(text or "")
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars] + "... [truncated]"
 
 
 # =========================
@@ -146,8 +155,8 @@ def flight_agent(state: TravelState):
 
         prompt = FLIGHT_AGENT_PROMPT.format(
             query=query,
-            airport_data=str(airports)[:3000],
-            airline_data=str(airlines)[:3000]
+            airport_data=clip(airports, 1500),
+            airline_data=clip(airlines, 1500)
         )
 
         response = llm.invoke([
@@ -243,13 +252,13 @@ User Query:
 {state['user_query']}
 
 Flight Results:
-{state['flight_results']}
+{clip(state.get('flight_results'), 2000)}
 
 Hotel Results:
-{state['hotel_results']}
+{clip(state.get('hotel_results'), 2500)}
 
 Weather Results:
-{state['weather_results']}
+{clip(state.get('weather_results'), 1500)}
 
 Make the itinerary practical, budget-aware, and easy to follow.
 """
@@ -279,16 +288,16 @@ User Request:
 {state['user_query']}
 
 Flights:
-{state['flight_results']}
+{clip(state.get('flight_results'), 2000)}
 
 Hotels:
-{state['hotel_results']}
+{clip(state.get('hotel_results'), 2500)}
 
 Weather:
-{state['weather_results']}
+{clip(state.get('weather_results'), 1500)}
 
 Itinerary:
-{state['itinerary']}
+{clip(state.get('itinerary'), 3000)}
 
 Format the final answer beautifully using these sections:
 
@@ -344,13 +353,24 @@ graph.add_edge("final_agent", END)
 # =========================
 DATABASE_URL = get_database_url()
 
-_conn = psycopg.connect(
+_pool = ConnectionPool(
     DATABASE_URL,
-    autocommit=True,
-    row_factory=dict_row
+    min_size=0,
+    max_size=4,
+    # Neon drops idle SSL connections; validate on checkout and recycle
+    # connections before they go stale so PostgresSaver never gets a dead conn.
+    check=ConnectionPool.check_connection,
+    max_idle=300,
+    max_lifetime=1800,
+    reconnect_timeout=30,
+    kwargs={
+        "autocommit": True,
+        "row_factory": dict_row,
+        "prepare_threshold": 0,
+    },
 )
 
-checkpointer = PostgresSaver(_conn)
+checkpointer = PostgresSaver(_pool)
 checkpointer.setup()
 
 travel_graph = graph.compile(checkpointer=checkpointer)
