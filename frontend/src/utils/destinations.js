@@ -25,7 +25,7 @@ export const DESTINATIONS = [
     tagline: 'Alpine lakes, glacier express and chocolate-box towns.',
     description:
       'Ride panoramic trains between Zurich, Lucerne and Zermatt beneath the Matterhorn — Europe\u2019s grandest rail journey.',
-    image: u('photo-1530122037265-a5f1f18a2c56'),
+    image: u('photo-1531366936337-7c912a4589a7'),
     bestSeason: 'Jun – Sep',
     avgBudget: '\u20B91.2L – \u20B92L / week',
   },
@@ -153,6 +153,10 @@ export const DESTINATIONS = [
 
 export const HERO_IMAGE =
   'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2000&auto=format&fit=crop'
+
+// Shown whenever a destination photo fails to load.
+export const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1200&auto=format&fit=crop'
 
 export const CATEGORIES = [
   'Beach Escape',

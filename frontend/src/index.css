@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -25,6 +25,17 @@
 
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Cinematic AI-travel palette — constant across themes, used by the
+     landing page's premium light/dark section treatment. */
+  --color-brand: #3563F6;
+  --color-brand-deep: #2752D9;
+  --color-orchid: #8065F6;
+  --color-abyss: #080B12;
+  --color-mist: #F7F9FC;
+  --color-coal: #101828;
+  --color-fog: #667085;
 }
 
 /* ------------------------------------------------------------------
@@ -93,6 +104,27 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Blue → violet gradient text used across the landing page */
+.text-gradient-brand {
+  background: linear-gradient(100deg, #3563f6 10%, #8065f6 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hide scrollbars on horizontal carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {

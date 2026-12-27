@@ -103,7 +103,7 @@ export default function SmartSearch() {
             </p>
             <button
               type="submit"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-navy px-7 py-3.5 text-sm font-semibold text-bg transition-all hover:bg-navy-soft"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-sage-soft px-7 py-3.5 text-sm font-semibold text-pine shadow-lg shadow-fern/25 transition-all duration-300 hover:bg-mint hover:shadow-fern/35"
             >
               <Sparkles size={16} className="text-ivory" />
               Plan with AI Agents

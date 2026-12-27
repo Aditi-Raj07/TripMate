@@ -8,6 +8,8 @@ import Spinner from './components/common/Spinner'
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignupPage = lazy(() => import('./pages/SignupPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
 const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage'))
@@ -34,6 +36,8 @@ export default function App() {
           <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>

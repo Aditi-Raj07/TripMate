@@ -6,12 +6,24 @@ import { useAuth } from '../../context/AuthContext'
 import ThemeToggle from '../common/ThemeToggle'
 
 const NAV_LINKS = [
-  { label: 'Home', to: '/' },
   { label: 'Explore', to: '/discover' },
-  { label: 'How It Works', to: '/#how-it-works' },
-  { label: 'AI Agents', to: '/#agents' },
-  { label: 'About', to: '/#about' },
+  { label: 'Destinations', to: '/#destinations' },
+  { label: 'Stays', to: '/discover?category=Luxury%20Retreat' },
+  { label: 'Flights', to: '/agent-workspace' },
+  { label: 'My Trips', to: '/my-trips' },
+  { label: 'AI Planner', to: '/plan-trip' },
 ]
+
+const linkCls = (solid, isActive) =>
+  `rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
+    isActive
+      ? solid
+        ? 'bg-brand/10 text-brand'
+        : 'bg-white/15 text-white'
+      : solid
+        ? 'text-fog hover:text-coal hover:bg-slate-100'
+        : 'text-white/85 hover:text-white hover:bg-white/10'
+  }`
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -27,71 +39,67 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => setOpen(false), [location.pathname, location.search])
 
-  const solid = scrolled || location.pathname !== '/'
+  const onHero = location.pathname === '/'
+  const solid = scrolled || !onHero
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         solid
-          ? 'border-b border-navy/10 bg-bg/85 shadow-sm backdrop-blur-xl'
+          ? 'border-b border-slate-200/70 bg-white/80 shadow-[0_8px_30px_rgba(16,24,40,0.06)] backdrop-blur-xl'
           : 'bg-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-6">
+      <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-6">
+        {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5">
           <span
             className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-              solid ? 'bg-ink text-ivory' : 'bg-white/15 text-ivory backdrop-blur-md'
+              solid ? 'bg-gradient-to-br from-brand to-orchid text-white' : 'bg-white/15 text-white backdrop-blur-md'
             }`}
           >
             <Compass size={20} />
           </span>
           <span
-            className={`font-display text-xl font-semibold tracking-tight transition-colors ${
-              solid ? 'text-navy' : 'text-white'
+            className={`font-heading text-[22px] font-bold tracking-tight transition-colors ${
+              solid ? 'text-coal' : 'text-white'
             }`}
           >
-            TripMate <span className="text-ai-soft">AI</span>
+            TripMate <span className="text-gradient-brand">AI</span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        {/* Center links */}
+        <div className="hidden items-center gap-1 xl:flex">
           {NAV_LINKS.map((l) => (
             <NavLink
               key={l.label}
               to={l.to}
-              className={({ isActive }) =>
-                `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                  isActive && l.to !== '/#how-it-works'
-                    ? solid
-                      ? 'text-navy font-semibold'
-                      : 'text-ivory font-semibold'
-                    : solid
-                      ? 'text-navy/70 hover:text-navy'
-                      : 'text-white/80 hover:text-white'
-                }`
-              }
+              className={({ isActive }) => linkCls(solid, isActive)}
             >
               {l.label}
             </NavLink>
           ))}
         </div>
 
+        {/* Right actions */}
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
           {isAuthenticated ? (
             <>
               <Link
                 to="/dashboard"
-                className="rounded-full px-4 py-2 text-sm font-medium text-navy/80 transition-colors hover:text-navy"
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  solid ? 'text-fog hover:text-coal' : 'text-white/85 hover:text-white'
+                }`}
               >
                 {user?.name?.split(' ')[0] ?? 'Dashboard'}
               </Link>
               <Link
                 to="/agent-workspace"
-                className="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-bg transition-all hover:bg-navy-soft"
+                className="rounded-full bg-gradient-to-r from-brand to-orchid px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition-all duration-300 hover:shadow-brand/50 hover:brightness-110"
               >
                 AI Workspace
               </Link>
@@ -100,15 +108,15 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                  solid ? 'text-navy/80 hover:text-navy' : 'text-white/85 hover:text-white'
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  solid ? 'text-fog hover:text-coal' : 'text-white/85 hover:text-white'
                 }`}
               >
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className="rounded-full bg-teal px-5 py-2.5 text-sm font-semibold text-bg shadow-lg shadow-teal/25 transition-all hover:bg-teal-dark"
+                className="rounded-full bg-gradient-to-r from-brand to-orchid px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition-all duration-300 hover:shadow-brand/50 hover:brightness-110"
               >
                 Get Started
               </Link>
@@ -116,12 +124,13 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Mobile */}
         <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle menu"
-            className={`rounded-lg p-2 ${solid ? 'text-navy' : 'text-white'}`}
+            className={`rounded-lg p-2 ${solid ? 'text-coal' : 'text-white'}`}
           >
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -135,14 +144,14 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-navy/10 bg-bg/95 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-t border-slate-200/70 bg-white/95 backdrop-blur-xl lg:hidden"
           >
             <div className="space-y-1 px-6 py-4">
               {NAV_LINKS.map((l) => (
                 <Link
                   key={l.label}
                   to={l.to}
-                  className="block rounded-xl px-4 py-3 text-sm font-medium text-navy/80 hover:bg-beige"
+                  className="block rounded-xl px-4 py-3 text-sm font-semibold text-coal/80 hover:bg-slate-100"
                 >
                   {l.label}
                 </Link>
@@ -150,22 +159,22 @@ export default function Navbar() {
               <div className="flex gap-3 pt-3">
                 {isAuthenticated ? (
                   <>
-                    <Link to="/dashboard" className="flex-1 rounded-xl bg-navy px-4 py-3 text-center text-sm font-semibold text-bg">
+                    <Link to="/dashboard" className="flex-1 rounded-xl bg-coal px-4 py-3 text-center text-sm font-semibold text-white">
                       Dashboard
                     </Link>
                     <button
                       onClick={() => { logout(); navigate('/') }}
-                      className="flex-1 rounded-xl border border-navy/20 px-4 py-3 text-sm font-semibold text-navy"
+                      className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-coal"
                     >
                       Sign Out
                     </button>
                   </>
                 ) : (
                   <>
-                    <Link to="/login" className="flex-1 rounded-xl border border-navy/20 px-4 py-3 text-center text-sm font-semibold text-navy">
+                    <Link to="/login" className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-coal">
                       Sign In
                     </Link>
-                    <Link to="/signup" className="flex-1 rounded-xl bg-teal px-4 py-3 text-center text-sm font-semibold text-bg">
+                    <Link to="/signup" className="flex-1 rounded-xl bg-gradient-to-r from-brand to-orchid px-4 py-3 text-center text-sm font-semibold text-white">
                       Get Started
                     </Link>
                   </>

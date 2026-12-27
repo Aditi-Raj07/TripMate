@@ -1,23 +1,21 @@
 import Hero from '../components/landing/Hero'
-import SmartSearch from '../components/landing/SmartSearch'
-import Destinations from '../components/landing/Destinations'
+import InterestCards from '../components/landing/InterestCards'
+import JourneySection from '../components/landing/JourneySection'
 import HowItWorks from '../components/landing/HowItWorks'
 import AgentsSection from '../components/landing/AgentsSection'
-import CollaborationPreview from '../components/landing/CollaborationPreview'
-import SampleItinerary from '../components/landing/SampleItinerary'
-import MoreSections from '../components/landing/MoreSections'
+import Destinations from '../components/landing/Destinations'
+import FinalCTA from '../components/landing/FinalCTA'
 
 export default function LandingPage() {
   return (
-    <>
+    <div className="bg-mist text-coal">
       <Hero />
-      <SmartSearch />
-      <Destinations />
+      <InterestCards />
+      <JourneySection />
       <HowItWorks />
       <AgentsSection />
-      <CollaborationPreview />
-      <SampleItinerary />
-      <MoreSections />
-    </>
+      <Destinations />
+      <FinalCTA />
+    </div>
   )
 }

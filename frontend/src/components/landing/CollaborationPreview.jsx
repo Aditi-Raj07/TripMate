@@ -64,7 +64,7 @@ export default function CollaborationPreview() {
           transition={{ duration: 0.6 }}
           className="flex flex-col justify-center"
         >
-          <div className="rounded-2xl rounded-bl-sm bg-white/10 p-5 backdrop-blur-md">
+          <div className="rounded-2xl rounded-bl-sm bg-ivory/10 p-5 backdrop-blur-md">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ivory">
               <Send size={13} /> Sample request
             </p>
@@ -83,9 +83,9 @@ export default function CollaborationPreview() {
                   ) : state === 'active' ? (
                     <Loader2 size={16} className="shrink-0 animate-spin text-ivory" />
                   ) : (
-                    <span className="h-4 w-4 shrink-0 rounded-full border border-white/20" />
+                    <span className="h-4 w-4 shrink-0 rounded-full border border-ivory/20" />
                   )}
-                  <span className={state === 'pending' ? 'text-white/35' : 'text-white/85'}>{s}</span>
+                  <span className={state === 'pending' ? 'text-ivory/35' : 'text-ivory/85'}>{s}</span>
                 </div>
               )
             })}
@@ -94,7 +94,7 @@ export default function CollaborationPreview() {
 
         {/* Agent cards */}
         <div className="relative">
-          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/25 to-transparent" />
+          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-ivory/25 to-transparent" />
           <div className="grid gap-3 sm:grid-cols-2">
             {DEMO_AGENTS.map((a, i) => {
               const active = i < activeCount || done
@@ -106,14 +106,14 @@ export default function CollaborationPreview() {
                   transition={{ duration: 0.5, delay: i * 0.1 }}
                   className={`relative rounded-2xl border p-4 backdrop-blur-md transition-colors ${
                     isSupervisor
-                      ? 'border-white/25 bg-white/10 sm:col-span-2'
-                      : 'border-white/10 bg-white/[0.06]'
+                      ? 'border-ivory/25 bg-ivory/10 sm:col-span-2'
+                      : 'border-ivory/10 bg-ivory/[0.06]'
                   } ${active ? 'shadow-lg shadow-black/20' : ''}`}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                        active ? 'bg-ivory/20 text-ivory' : 'bg-white/10 text-white/40'
+                        active ? 'bg-ivory/20 text-ivory' : 'bg-ivory/10 text-ivory/40'
                       }`}
                     >
                       {active && !done ? (
@@ -124,7 +124,7 @@ export default function CollaborationPreview() {
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-ivory">{a.name}</p>
-                      <p className="text-xs text-white/50">{a.task}{active && !done ? '…' : ''}</p>
+                      <p className="text-xs text-ivory/50">{a.task}{active && !done ? '…' : ''}</p>
                     </div>
                     {active && (
                       <CheckCircle2 size={16} className="ml-auto text-ivory" />

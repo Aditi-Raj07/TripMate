@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, MapPin } from 'lucide-react'
+import { FALLBACK_IMAGE } from '../../utils/destinations'
 
 export default function DestinationCard({ destination, index = 0 }) {
   const [loaded, setLoaded] = useState(false)
+  const [imgSrc, setImgSrc] = useState(destination.image)
   const d = destination
 
   return (
@@ -18,10 +20,11 @@ export default function DestinationCard({ destination, index = 0 }) {
       <div className="relative aspect-[4/5] overflow-hidden">
         {!loaded && <div className="absolute inset-0 animate-pulse bg-navy-soft" />}
         <img
-          src={d.image}
+          src={imgSrc}
           alt={d.name}
           loading="lazy"
           onLoad={() => setLoaded(true)}
+          onError={() => setImgSrc((s) => (s === FALLBACK_IMAGE ? s : FALLBACK_IMAGE))}
           className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 ${
             loaded ? 'opacity-100' : 'opacity-0'
           }`}
