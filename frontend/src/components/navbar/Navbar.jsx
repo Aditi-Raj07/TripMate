@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Compass, Menu, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import ThemeToggle from '../common/ThemeToggle'
+import ThemePicker from '../common/ThemePicker'
 
 const NAV_LINKS = [
   { label: 'Explore', to: '/discover' },
@@ -82,7 +82,7 @@ export default function Navbar() {
 
           {/* Right actions */}
           <div className="hidden items-center gap-2.5 lg:flex">
-            <ThemeToggle />
+            <ThemePicker />
             {isAuthenticated ? (
               <>
                 <Link
@@ -122,7 +122,7 @@ export default function Navbar() {
 
           {/* Mobile */}
           <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
+            <ThemePicker />
             <button
               onClick={() => setOpen((v) => !v)}
               aria-label="Toggle menu"

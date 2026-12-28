@@ -44,52 +44,124 @@
    utilities reference, so every utility follows the active theme.
 ------------------------------------------------------------------- */
 
+/* ------------------------------------------------------------------
+   Theme engine — 8 selectable themes. Each block redeclares every
+   --color-* var the utilities reference, so the whole app follows.
+------------------------------------------------------------------- */
+
+/* Default Theme — restores the original TripMate cinematic palette
+   (mist background, brand blue → orchid violet accents). */
+[data-theme="default"],
 :root {
   color-scheme: light;
-
-  --color-bg: #F7F9FC;
-  --color-surface: #EEF2F9;
-  --color-card: #FFFFFF;
-  --color-line: #E3E8F2;
-
-  --color-navy: #101828;
-  --color-navy-soft: #475467;
-  --color-beige: #EEF2F9;
-  --color-sand: #E6EBF4;
-  --color-forest: #16233F;
-  --color-teal: #3563F6;
-  --color-teal-dark: #2752D9;
-  --color-ai: #8065F6;
-  --color-ai-soft: #9B8CFF;
-  --color-sage: #7C93FF;
-  --color-ink: #0B1220;
-  --color-ivory: #FFFFFF;
+  --color-bg: #F7F9FC; --color-surface: #EEF2F9; --color-card: #FFFFFF; --color-line: #E3E8F2;
+  --color-navy: #101828; --color-navy-soft: #475467; --color-beige: #EEF2F9; --color-sand: #E6EBF4;
+  --color-forest: #16233F; --color-teal: #3563F6; --color-teal-dark: #2752D9;
+  --color-ai: #8065F6; --color-ai-soft: #9B8CFF; --color-sage: #7C93FF;
+  --color-ink: #0B1220; --color-ivory: #FFFFFF;
+  --color-brand: #3563F6; --color-brand-deep: #2752D9; --color-orchid: #8065F6;
+  --color-abyss: #080B12; --color-mist: #F7F9FC; --color-coal: #101828; --color-fog: #667085;
 }
 
-[data-theme="dark"] {
+/* Ocean Blue */
+[data-theme="ocean"] {
+  color-scheme: light;
+  --color-bg: #F8FAFC; --color-surface: #F1F5F9; --color-card: #FFFFFF; --color-line: #E2E8F0;
+  --color-navy: #0F172A; --color-navy-soft: #475569; --color-beige: #EFF6FF; --color-sand: #E0F2FE;
+  --color-forest: #1E293B; --color-teal: #2563EB; --color-teal-dark: #1D4ED8;
+  --color-ai: #0EA5E9; --color-ai-soft: #38BDF8; --color-sage: #38BDF8;
+  --color-ink: #0B1220; --color-ivory: #FFFFFF;
+  --color-brand: #2563EB; --color-brand-deep: #1D4ED8; --color-orchid: #0EA5E9;
+  --color-abyss: #0B1120; --color-mist: #F8FAFC; --color-coal: #0F172A; --color-fog: #64748B;
+}
+
+[data-theme="midnight"] {
   color-scheme: dark;
+  --color-bg: #09090B; --color-surface: #18181B; --color-card: #202024; --color-line: #27272A;
+  --color-navy: #FAFAFA; --color-navy-soft: #D4D4D8; --color-beige: #1F1F23; --color-sand: #18181B;
+  --color-forest: #1E1B4B; --color-teal: #6366F1; --color-teal-dark: #4F46E5;
+  --color-ai: #8B5CF6; --color-ai-soft: #A78BFA; --color-sage: #A78BFA;
+  --color-ink: #050505; --color-ivory: #FAFAFA;
+  --color-brand: #6366F1; --color-brand-deep: #4F46E5; --color-orchid: #8B5CF6;
+  --color-abyss: #000000; --color-mist: #09090B; --color-coal: #FAFAFA; --color-fog: #A1A1AA;
+}
 
-  /* Cinematic night palette — mirrors the landing hero */
-  --color-bg: #070B14;
-  --color-surface: #0C1322;
-  --color-card: #0F1A30;
-  --color-line: #1E2A45;
+[data-theme="sunset"] {
+  color-scheme: light;
+  --color-bg: #FFF7ED; --color-surface: #FFEDD5; --color-card: #FFFFFF; --color-line: #FED7AA;
+  --color-navy: #431407; --color-navy-soft: #7C2D12; --color-beige: #FFF1E6; --color-sand: #FED7AA;
+  --color-forest: #431407; --color-teal: #F97316; --color-teal-dark: #EA580C;
+  --color-ai: #FB7185; --color-ai-soft: #FDA4AF; --color-sage: #FDA4AF;
+  --color-ink: #2A1405; --color-ivory: #FFFFFF;
+  --color-brand: #F97316; --color-brand-deep: #EA580C; --color-orchid: #FB7185;
+  --color-abyss: #2A1405; --color-mist: #FFF7ED; --color-coal: #431407; --color-fog: #9A3412;
+}
 
-  /* Primary text flips to cool off-white */
-  --color-navy: #F1F5F9;
-  --color-navy-soft: #94A3B8;
-  --color-beige: #0C1322;
-  --color-sand: #111B30;
-  --color-forest: #16233F;
-  --color-teal: #7C93FF;
-  --color-teal-dark: #9DB4FF;
-  --color-ai: #A78BFA;
-  --color-ai-soft: #C4B5FD;
-  --color-sage: #93A5FF;
+[data-theme="emerald"] {
+  color-scheme: light;
+  --color-bg: #F0FDF4; --color-surface: #DCFCE7; --color-card: #FFFFFF; --color-line: #BBF7D0;
+  --color-navy: #052E16; --color-navy-soft: #166534; --color-beige: #ECFDF5; --color-sand: #D1FAE5;
+  --color-forest: #064E3B; --color-teal: #059669; --color-teal-dark: #047857;
+  --color-ai: #14B8A6; --color-ai-soft: #5EEAD4; --color-sage: #5EEAD4;
+  --color-ink: #022C22; --color-ivory: #FFFFFF;
+  --color-brand: #059669; --color-brand-deep: #047857; --color-orchid: #14B8A6;
+  --color-abyss: #022C22; --color-mist: #F0FDF4; --color-coal: #052E16; --color-fog: #64748B;
+}
 
-  /* ink stays a deep navy — hero, footer, dark panels */
-  --color-ink: #04070D;
-  --color-ivory: #F8FAFC;
+[data-theme="royal"] {
+  color-scheme: light;
+  --color-bg: #FAF5FF; --color-surface: #F3E8FF; --color-card: #FFFFFF; --color-line: #E9D5FF;
+  --color-navy: #2E1065; --color-navy-soft: #6B21A8; --color-beige: #F5F3FF; --color-sand: #EDE9FE;
+  --color-forest: #4C1D95; --color-teal: #7C3AED; --color-teal-dark: #6D28D9;
+  --color-ai: #A855F7; --color-ai-soft: #C084FC; --color-sage: #C084FC;
+  --color-ink: #2A1157; --color-ivory: #FFFFFF;
+  --color-brand: #7C3AED; --color-brand-deep: #6D28D9; --color-orchid: #A855F7;
+  --color-abyss: #2A1157; --color-mist: #FAF5FF; --color-coal: #2E1065; --color-fog: #7E6B9B;
+}
+
+[data-theme="rose"] {
+  color-scheme: light;
+  --color-bg: #FFF1F2; --color-surface: #FFE4E6; --color-card: #FFFFFF; --color-line: #FECDD3;
+  --color-navy: #4C0519; --color-navy-soft: #9F1239; --color-beige: #FFF5F6; --color-sand: #FECDD3;
+  --color-forest: #881337; --color-teal: #E11D48; --color-teal-dark: #BE123C;
+  --color-ai: #F472B6; --color-ai-soft: #F9A8D4; --color-sage: #F9A8D4;
+  --color-ink: #3F0A18; --color-ivory: #FFFFFF;
+  --color-brand: #E11D48; --color-brand-deep: #BE123C; --color-orchid: #F472B6;
+  --color-abyss: #3F0A18; --color-mist: #FFF1F2; --color-coal: #4C0519; --color-fog: #9F1239;
+}
+
+[data-theme="cyber"] {
+  color-scheme: dark;
+  --color-bg: #080D16; --color-surface: #111827; --color-card: #111827; --color-line: #263449;
+  --color-navy: #F8FAFC; --color-navy-soft: #CBD5E1; --color-beige: #0F172A; --color-sand: #1E293B;
+  --color-forest: #164E63; --color-teal: #22D3EE; --color-teal-dark: #0891B2;
+  --color-ai: #A3E635; --color-ai-soft: #BEF264; --color-sage: #BEF264;
+  --color-ink: #030712; --color-ivory: #F8FAFC;
+  --color-brand: #22D3EE; --color-brand-deep: #0891B2; --color-orchid: #A3E635;
+  --color-abyss: #020617; --color-mist: #080D16; --color-coal: #F8FAFC; --color-fog: #94A3B8;
+}
+
+[data-theme="minimal"] {
+  color-scheme: light;
+  --color-bg: #FFFFFF; --color-surface: #F8FAFC; --color-card: #FFFFFF; --color-line: #E2E8F0;
+  --color-navy: #0F172A; --color-navy-soft: #334155; --color-beige: #F8FAFC; --color-sand: #F1F5F9;
+  --color-forest: #1E293B; --color-teal: #334155; --color-teal-dark: #1E293B;
+  --color-ai: #64748B; --color-ai-soft: #94A3B8; --color-sage: #94A3B8;
+  --color-ink: #0F172A; --color-ivory: #FFFFFF;
+  --color-brand: #334155; --color-brand-deep: #1E293B; --color-orchid: #64748B;
+  --color-abyss: #0F172A; --color-mist: #FFFFFF; --color-coal: #0F172A; --color-fog: #64748B;
+}
+
+/* Legacy aliases */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+/* Suppress transitions during programmatic theme swaps */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 html {
@@ -114,7 +186,7 @@ body {
 
 /* Blue → violet gradient text used across the landing page */
 .text-gradient-brand {
-  background: linear-gradient(100deg, #3563f6 10%, #8065f6 90%);
+  background: linear-gradient(100deg, var(--color-brand) 10%, var(--color-orchid) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

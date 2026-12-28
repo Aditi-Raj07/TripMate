@@ -10,11 +10,14 @@
       // Apply saved/system theme before first paint to avoid a flash.
       (function () {
         try {
+          var THEMES = ['default','ocean','midnight','sunset','emerald','royal','rose','cyber','minimal'];
           var t = localStorage.getItem('tripmate-theme');
-          if (t !== 'dark' && t !== 'light') {
-            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          }
+          if (THEMES.indexOf(t) === -1) t = t === 'dark' ? 'midnight' : 'default';
           document.documentElement.dataset.theme = t;
+          var fs = parseFloat(localStorage.getItem('tripmate-fontsize'));
+          if ([0.875, 1, 1.125, 1.25].indexOf(fs) !== -1) {
+            document.documentElement.style.fontSize = (fs * 100) + '%';
+          }
         } catch (e) {}
       })();
     </script>

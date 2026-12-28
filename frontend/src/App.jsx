@@ -11,6 +11,7 @@ const SignupPage = lazy(() => import('./pages/SignupPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const DiscoverContent = lazy(() => import('./components/explore/DiscoverContent'))
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
 const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage'))
 const AgentWorkspacePage = lazy(() => import('./pages/AgentWorkspacePage'))
@@ -43,6 +44,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard/explore" element={<DiscoverContent />} />
             <Route path="/plan-trip" element={<TripPlannerPage />} />
             <Route path="/agent-workspace" element={<AgentWorkspacePage />} />
             <Route path="/itinerary/:id" element={<ItineraryPage />} />

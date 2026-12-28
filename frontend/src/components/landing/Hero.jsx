@@ -242,7 +242,7 @@ export default function Hero() {
           <motion.img
             src={BG_IMAGE}
             alt="Santorini's blue domes and caldera under a clear sky"
-            fetchPriority="high"
+            fetchpriority="high"
             className="h-full w-full object-cover"
             animate={reduce ? {} : { scale: [1, 1.08, 1] }}
             transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}

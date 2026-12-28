@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Send, Plane, Building2, CloudSun, Map, Workflow, CheckCircle2,
+  Send, Plane, Building2, CloudSun, Map, Workflow, CheckCircle2, Check,
   AlertCircle, ArrowRight, RotateCcw, Save, Sparkles, Clock, Loader2,
-  FileText, WifiOff, ServerCrash, ListChecks, Hotel, Sun,
+  FileText, WifiOff, ServerCrash, ListChecks, Hotel, Sun, ChevronUp, ChevronDown,
 } from 'lucide-react'
 import { planTrip, saveResult, saveTrip } from '../services/tripService'
 import { uid } from '../utils/format'
 import Markdown from '../components/common/Markdown'
+import LiveJourneyMap from '../components/workspace/LiveJourneyMap'
+import AgentRail from '../components/workspace/AgentRail'
+import { getTripMapMarkers } from '../services/tripService'
 import { DESTINATIONS } from '../utils/destinations'
 
 const WORKFLOW_AGENTS = [
@@ -66,6 +69,11 @@ export default function AgentWorkspacePage() {
   const [threadId, setThreadId] = useState(null)
   const [error, setError] = useState(null)
   const [saved, setSaved] = useState(false)
+  const [stage, setStage] = useState(-1)
+  const [stops, setStops] = useState([])
+  const [focusStop, setFocusStop] = useState(-1)
+  const [focusTab, setFocusTab] = useState(null)
+  const [activeStop, setActiveStop] = useState(0)
   const bottomRef = useRef(null)
   const autoRan = useRef(false)
   const lastRequest = useRef(null)
@@ -78,9 +86,11 @@ export default function AgentWorkspacePage() {
     if (!text.trim() || running) return
     lastRequest.current = text
     setRunning(true)
+    setStage(0)
     setError(null)
     setSaved(false)
     setResult(null)
+    setStops([])
     setMessages((m) => [...m, { role: 'user', content: text }])
 
     try {
@@ -91,6 +101,13 @@ export default function AgentWorkspacePage() {
       setResult(res)
       saveResult(res.thread_id, res)
       setMessages((m) => [...m, { role: 'assistant', content: res.answer }])
+      // Fetch real geocoded itinerary stops for the live journey map
+      try {
+        const geo = await getTripMapMarkers(res.itinerary || res.answer || '', '')
+        if (geo?.success && geo.markers?.length) {
+          setStops(geo.markers.filter((m) => m.lat != null && m.lon != null))
+        }
+      } catch { /* map stays in waiting state */ }
     } catch (e) {
       setError(describeError(e, 'Something went wrong'))
       setMessages((m) => m.slice(0, -1))
@@ -98,6 +115,16 @@ export default function AgentWorkspacePage() {
       setRunning(false)
     }
   }
+
+  // Simulated sequential agent execution while the backend runs
+  // (the API returns one final payload, so we animate the pipeline stages).
+  useEffect(() => {
+    if (!running) { setStage(-1); return }
+    const id = setInterval(() => {
+      setStage((s) => (s >= WORKFLOW_AGENTS.length - 1 ? WORKFLOW_AGENTS.length - 1 : s + 1))
+    }, 2800)
+    return () => clearInterval(id)
+  }, [running])
 
   const retry = () => {
     if (lastRequest.current) run(lastRequest.current, threadId)
@@ -136,15 +163,22 @@ export default function AgentWorkspacePage() {
     setSaved(true)
   }
 
-  const statusFor = (agent) => {
-    if (!result) return running ? 'running' : 'idle'
+  const statusFor = (agent, i) => {
+    if (!result) {
+      if (!running) return 'idle'
+      if (i < stage) return 'simdone'
+      if (i === stage) return 'running'
+      return 'idle'
+    }
     const val = result[agent.output]
     return val && String(val).trim() ? 'done' : 'empty'
   }
 
   const doneCount = result
     ? WORKFLOW_AGENTS.filter((a) => statusFor(a) === 'done').length
-    : 0
+    : running
+      ? Math.min(stage, WORKFLOW_AGENTS.length - 1)
+      : 0
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:h-[calc(100vh-7rem)]">
@@ -184,99 +218,48 @@ export default function AgentWorkspacePage() {
         </div>
       </div>
 
-      <div className="grid flex-1 gap-6 lg:grid-cols-[320px_1fr] lg:min-h-0">
-        {/* Agent pipeline panel */}
-        <aside className="order-2 lg:order-1">
-          <div className="flex h-full flex-col rounded-3xl border border-line bg-card p-5">
-            <div className="flex items-center justify-between">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-navy/50">
-                <Workflow size={14} className="text-teal" /> Live pipeline
-              </p>
-              {result && (
-                <span className="rounded-full bg-teal/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-teal">
-                  {doneCount}/{WORKFLOW_AGENTS.length} done
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-navy/40">
-              {running
-                ? 'Agents are executing on the backend…'
-                : result
-                  ? `Completed · ${result.llm_calls ?? '—'} LLM calls`
-                  : 'Waiting for your request'}
-            </p>
+      {/* Horizontal live agent pipeline — orchestration rail */}
+      <AgentRail
+        agents={WORKFLOW_AGENTS.map((a, i) => ({ ...a, status: statusFor(a, i), hasResult: !!result }))}
+        progress={result ? doneCount / WORKFLOW_AGENTS.length : running ? Math.min(stage + 1, 5) / 5 : 0}
+        onSelect={(a) => {
+          const tabMap = { flight: 'flights', hotel: 'hotels', weather: 'weather', itinerary: 'itinerary', supervisor: 'answer' }
+          setFocusTab(tabMap[a.key] || 'answer')
+        }}
+      />
 
-            {/* Progress track */}
-            <div className="mt-4 h-1 overflow-hidden rounded-full bg-navy/10">
-              <motion.div
-                className="h-full rounded-full bg-teal"
-                animate={{ width: result ? `${(doneCount / WORKFLOW_AGENTS.length) * 100}%` : running ? '35%' : '0%' }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-              />
-            </div>
-
-            {error && (
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-3 py-2.5 text-[11px] leading-relaxed text-red-500">
-                <AlertCircle size={14} className="mt-0.5 shrink-0" />
-                <span>Last request failed — agent states reset. See the chat for details.</span>
-              </div>
-            )}
-
-            <div className="relative mt-5 flex-1 space-y-2.5">
-              <div className="absolute bottom-6 left-[27px] top-6 w-px bg-line" />
-              {WORKFLOW_AGENTS.map((a) => {
-                const status = statusFor(a)
-                const meta = STATUS_META[status]
-                const Icon = a.icon
-                return (
-                  <motion.div
-                    key={a.key}
-                    animate={status === 'running' ? { scale: [1, 1.015, 1] } : {}}
-                    transition={{ repeat: status === 'running' ? Infinity : 0, duration: 1.4 }}
-                    className={`relative flex items-center gap-3 rounded-2xl border p-3 transition-colors ${
-                      a.center
-                        ? 'border-teal/30 bg-teal/5'
-                        : 'border-line bg-bg/60'
-                    } ${status === 'running' ? 'border-teal/50 bg-teal/10' : ''} ${
-                      status === 'done' ? 'border-teal/20' : ''
-                    }`}
-                  >
-                    <span
-                      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        status === 'done' || status === 'running'
-                          ? 'bg-teal/15 text-teal'
-                          : 'bg-navy/5 text-navy/35'
-                      }`}
-                    >
-                      {status === 'running' ? (
-                        <Loader2 size={17} className="animate-spin" />
-                      ) : status === 'done' ? (
-                        <CheckCircle2 size={18} />
-                      ) : (
-                        <Icon size={16} />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate text-sm font-semibold ${status === 'idle' || status === 'empty' ? 'text-navy/45' : 'text-navy'}`}>
-                        {a.name}
-                      </p>
-                      <p className="truncate text-[11px] text-navy/40">
-                        {status === 'running' ? 'Executing…' : status === 'done' ? 'Completed' : status === 'empty' ? 'No output returned' : a.desc}
-                      </p>
-                    </div>
-                    <span className={`flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wider ${meta.cls}`}>
-                      {status === 'running' && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal" />}
-                      {meta.label}
-                    </span>
-                  </motion.div>
-                )
-              })}
-            </div>
-          </div>
-        </aside>
+      <div className="grid flex-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:min-h-0">
+        {/* Live journey map */}
+        <div className="order-1 flex min-h-[440px] flex-col lg:min-h-0">
+          <LiveJourneyMap stops={stops} waiting={running || (result && stops.length === 0)} focusIdx={focusStop} onProgress={setActiveStop} />
+        </div>
 
         {/* Conversation + outputs */}
-        <section className="order-1 flex min-h-[60vh] flex-col overflow-hidden rounded-3xl border border-line bg-card lg:order-2 lg:min-h-0">
+        <section className="order-2 flex min-h-[60vh] flex-col overflow-hidden rounded-3xl border border-line bg-card lg:min-h-0">
+          {/* Journey stop references — synced with map */}
+          {stops.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto border-b border-line bg-bg/50 px-4 py-2 dark-scroll">
+              <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-navy/35">Stops</span>
+              {stops.map((s, i) => (
+                <button
+                  key={i}
+                  onClick={() => setFocusStop(i)}
+                  className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold transition-all ${
+                    i === activeStop
+                      ? 'border-brand bg-brand/10 text-brand'
+                      : i < activeStop
+                        ? 'border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-600'
+                        : 'border-line bg-card text-navy/50 hover:border-brand/40 hover:text-brand'
+                  }`}
+                >
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] ${
+                    i === activeStop ? 'bg-brand text-white' : i < activeStop ? 'bg-emerald-500 text-white' : 'bg-navy/[0.08] text-navy/50'
+                  }`}>{i + 1}</span>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
           {/* Messages */}
           <div className="flex-1 space-y-4 overflow-y-auto p-5 dark-scroll lg:p-6">
             {messages.length === 0 && !running && (
@@ -384,7 +367,7 @@ export default function AgentWorkspacePage() {
             {/* Agent output panels */}
             {result && (
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 pt-2">
-                <OutputTabs result={result} />
+                <OutputTabs result={result} focus={focusTab} />
                 <Link
                   to={`/itinerary/${result.thread_id}`}
                   className="group flex items-center justify-between rounded-2xl bg-gradient-to-r from-forest to-ink p-5 text-ivory transition-transform hover:scale-[1.01]"
@@ -445,8 +428,9 @@ export default function AgentWorkspacePage() {
   )
 }
 
-function OutputTabs({ result }) {
+function OutputTabs({ result, focus }) {
   const [tab, setTab] = useState('answer')
+  useEffect(() => { if (focus) setTab(focus) }, [focus])
   const tabs = [
     { key: 'answer', label: 'Final Plan', icon: FileText, value: result.answer },
     { key: 'itinerary', label: 'Itinerary', icon: ListChecks, value: result.itinerary },
